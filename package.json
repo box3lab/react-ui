@@ -1,6 +1,6 @@
 {
   "name": "@box3lab/react",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "type": "module",
   "scripts": {
     "dev": "npm-run-all -p dev:*",
@@ -43,8 +43,8 @@
   },
   "exports": {
     ".": {
-      "import": "./dist/server/src/index.js",
-      "types": "./dist/server/src/index.d.ts"
+      "import": "./dist/client/src/index.js",
+      "types": "./dist/client/src/index.d.ts"
     }
   },
   "files": [

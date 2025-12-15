@@ -10,18 +10,28 @@ React中文官网：https://zh-hans.react.dev/
 
 ```tsx
 import React, { render, Box, Text } from '@box3lab/react';
+const { useState } = React;
 
-render(
-  <Box
-    name='rootBox'
-    style={{
-      position: { offset: new Vec2(0, 0), size: new Vec2(1, 1) },
-    }}
-  >
-    <Text>你好，miniReactUi！</Text>
-  </Box>,
-  ui
-);
+function App() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <Box
+      style={{
+        backgroundOpacity: 0.6,
+        position: {
+          offset: Vec2.create({ x: 0, y: 0 }),
+          size: Vec2.create({ x: 0, y: 0 }),
+        },
+      }}
+      onClick={() => setCount((c) => c + 1)}
+    >
+      <Text>你好，React！你点我了{count}次</Text>
+    </Box>
+  );
+}
+
+render(<App />, ui);
 ```
 
 ### 内置元素组件（Intrinsic Elements）
