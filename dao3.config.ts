@@ -3,7 +3,7 @@ import type { IDao3Config } from 'vite-plugin-arenapro-script';
 export default {
   bundles: {
     bundle: {
-      client: { entry: 'index.ts' },
+      client: { entry: 'app.tsx' },
       server: { entry: 'App.ts' },
       enable: true,
     },

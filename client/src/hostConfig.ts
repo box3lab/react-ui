@@ -262,29 +262,21 @@ function callUnmountLifecycle(node: UiNode): void {
 
 // HostConfig 仅在运行时被 react-reconciler 使用，这里让 TS 按对象字面量推断类型，避免显式 any
 const hostConfig = {
-  // 时间相关能力，给 React 调度使用
-  now: Date.now,
-
-  // 采用 mutation 模式（直接修改现有节点）
+  // 标记为基于“变更（mutation）”的渲染器
   supportsMutation: true,
 
-  // 不使用持久化 / Hydration，这里显式关闭
+  // 不支持持久化 / 水合能力
   supportsPersistence: false,
   supportsHydration: false,
+
+  // React 18 要求提供的 noTimeout 标记值
+  noTimeout: -1,
+  // 时间相关能力，给 React 调度使用
+  now: Date.now,
 
   // 定时器调度：React 18 在某些场景会调用这些方法
   scheduleTimeout: setTimeout,
   cancelTimeout: clearTimeout,
-  noTimeout: -1 as unknown as number,
-
-  // 其它运行时能力标志
-  isPrimaryRenderer: true,
-  warnsIfNotActing: false,
-  supportsMicrotasks: true,
-  scheduleMicrotask: (callback: () => void): void => {
-    // 使用 Promise 模拟 microtask 队列
-    Promise.resolve().then(callback);
-  },
 
   getRootHostContext(): HostContext {
     return {};
@@ -364,7 +356,23 @@ const hostConfig = {
     (child as UiNode).parent = parentInstance;
   },
 
+  insertBefore(
+    parentInstance: Instance,
+    child: Instance,
+    _beforeChild: Instance
+  ): void {
+    (child as UiNode).parent = parentInstance;
+  },
+
   appendChildToContainer(container: Container, child: Instance): void {
+    (child as UiNode).parent = container as unknown as UiNode;
+  },
+
+  insertInContainerBefore(
+    container: Container,
+    child: Instance,
+    _beforeChild: Instance
+  ): void {
     (child as UiNode).parent = container as unknown as UiNode;
   },
 
@@ -378,7 +386,19 @@ const hostConfig = {
     (child as UiNode).parent = undefined;
   },
 
-  clearContainer(): void {},
+  clearContainer(container: Container): void {
+    const root = container as unknown as UiNode & { children?: UiNode[] };
+
+    if (Array.isArray(root.children)) {
+      const children = root.children.slice();
+      for (const child of children) {
+        callUnmountLifecycle(child);
+        (child as UiNode).parent = undefined;
+      }
+    }
+  },
+
+  detachDeletedInstance(_instance: Instance): void {},
 
   prepareForCommit(): unknown {
     return null;

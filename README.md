@@ -1,6 +1,6 @@
-## 神岛 React（实验版）
+## 神岛 React
 
-提供一个适用于 **神岛 Arena 客户端 UI** 的 React 渲染器（实验版）。
+提供一个适用于 **神岛 Arena 客户端 UI** 的 React 渲染器。
 
 - 基于官方 `react` 实现
 - 使用 JSX 描述 UI，通过自定义渲染器映射到神岛 UI
@@ -10,20 +10,20 @@ React 中文官网：https://zh-hans.react.dev/
 ### 安装
 
 ```sh
-npm install @box3lab/react-ui
+npm install @dao3fun/react-ui
 ```
 
-`@box3lab/react-ui` 导出结构：
+`@dao3fun/react-ui` 导出结构：
 
-- `@box3lab/react-ui`：内置 UI 元素组件（`Box`、`Text`、`Image`...）
-- `@box3lab/react-ui/dom`：渲染入口（`createRoot` 等）
+- `@dao3fun/react-ui`：内置 UI 元素组件（`Box`、`Text`、`Image`...）
+- `@dao3fun/react-ui/dom`：渲染入口（`createRoot` 等）
 
 ### 基本用法
 
 ```tsx
 import React, { useState } from 'react';
-import { Box, Text } from '@box3lab/react-ui';
-import { createRoot } from '@box3lab/react-ui/dom';
+import { Box, Text } from '@dao3fun/react-ui';
+import { createRoot } from '@dao3fun/react-ui/dom';
 
 function App() {
   const [count, setCount] = useState(0);
@@ -62,7 +62,7 @@ root.render(<App />);
 示例：
 
 ```tsx
-import { Box, Text, Image, Input, ScrollBox } from '@box3lab/react-ui';
+import { Box, Text, Image, Input, ScrollBox } from '@dao3fun/react-ui';
 ```
 
 ### TypeScript 支持
