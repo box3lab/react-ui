@@ -1,6 +1,6 @@
 {
-  "name": "@box3lab/react",
-  "version": "0.0.2",
+  "name": "@box3lab/react-ui",
+  "version": "0.0.1",
   "type": "module",
   "scripts": {
     "dev": "npm-run-all -p dev:*",
@@ -43,8 +43,12 @@
   },
   "exports": {
     ".": {
-      "import": "./dist/client/src/index.js",
-      "types": "./dist/client/src/index.d.ts"
+      "import": "./dist/client/src/elements.js",
+      "types": "./dist/client/src/elements.d.ts"
+    },
+    "./dom": {
+      "import": "./dist/client/src/renderer.js",
+      "types": "./dist/client/src/renderer.d.ts"
     }
   },
   "files": [
