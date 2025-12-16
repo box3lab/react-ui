@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Box, Input, Text } from './elements';
 import { createRoot } from './renderer';
-import { useScreenSize, useClientRemoteChannel } from './hooks';
+import { useScreenSize, useClientRemoteChannel, useAudio } from './hooks';
 
 type ServerEvent =
   | { type: 'notification'; message: string }
@@ -17,6 +17,21 @@ function App() {
   const [name, setName] = useState('');
   // 当 count >= 5 时，这个 Box 视为“挂载”；从 >=5 变回 <5 时视为“卸载”
   const visible = count >= 5 && count <= 8;
+
+  const { audio, status } = useAudio(
+    'https://static.dao3.fun/block/QmSkEpcxqFYvZNwZg2EwzTz7y9XNxQnChZ18CDCM8Q8uvE'
+  );
+
+  useEffect(() => {
+    if (!audio) return;
+
+    // 只有在 ready 时自动播放一次（或根据需要判断其它状态）
+    if (status === 'ready') {
+      audio.play();
+    }
+
+    console.log('当前状态', status);
+  }, [audio, status]);
 
   // 通讯示例：使用远程通道接收/发送服务端消息
   const { lastEvent, send } = useClientRemoteChannel<ServerEvent>();
