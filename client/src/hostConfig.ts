@@ -330,7 +330,11 @@ const hostConfig = {
     }
   },
 
-  detachDeletedInstance(): void {},
+  detachDeletedInstance(instance: Instance): void {
+    const node = instance as UiNode;
+    callUnmountLifecycle(node);
+    detachFromParent(node);
+  },
 
   prepareForCommit(): unknown {
     return null;
@@ -342,14 +346,36 @@ const hostConfig = {
     return instance;
   },
 
-  commitTextUpdate() {},
+  commitTextUpdate(
+    textInstance: TextInstance,
+    _oldText: string,
+    newText: string
+  ): void {
+    (textInstance as UiText).textContent = newText;
+  },
 
-  resetTextContent(): void {},
+  resetTextContent(instance: Instance): void {
+    const node = instance as UiNode & { textContent?: string };
+    if ('textContent' in node) {
+      node.textContent = '';
+    }
+  },
 
-  hideInstance(): void {},
-  hideTextInstance(): void {},
-  unhideInstance(): void {},
-  unhideTextInstance(): void {},
+  hideInstance(instance: Instance): void {
+    (instance as UiRenderable).visible = false;
+  },
+
+  hideTextInstance(textInstance: TextInstance): void {
+    (textInstance as UiRenderable).visible = false;
+  },
+
+  unhideInstance(instance: Instance): void {
+    (instance as UiRenderable).visible = true;
+  },
+
+  unhideTextInstance(textInstance: TextInstance): void {
+    (textInstance as UiRenderable).visible = true;
+  },
 };
 
 export default hostConfig;

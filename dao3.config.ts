@@ -3,12 +3,12 @@ import type { IDao3Config } from 'vite-plugin-arenapro-script';
 export default {
   bundles: {
     elements: {
-      client: { entry: 'elements.ts' },
+      client: { entry: 'elements/index.ts' },
       server: { entry: 'elements.ts' },
       enable: true,
     },
     hooks: {
-      client: { entry: 'hooks.ts' },
+      client: { entry: 'hooks/index.ts' },
       server: { entry: 'hooks.ts' },
       enable: true,
     },
