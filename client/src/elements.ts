@@ -1,8 +1,5 @@
 import React from 'react';
 
-/**
- * 通用 UI 元素属性定义，抽象出所有控件共享的基础能力
- */
 type CommonElementProps<T> = {
   name?: string;
   style?: Omit<Partial<T>, 'position' | 'size'> & {
@@ -28,81 +25,143 @@ type CommonElementProps<T> = {
   onMouseDown?: (event: UiEvent<T>) => void;
   /** 鼠标释放事件处理器 */
   onMouseUp?: (event: UiEvent<T>) => void;
-  /** 元素挂载完成回调 */
-  onMount?: (element: T) => void;
-  /** 元素卸载前回调 */
-  onUnmount?: (element: T) => void;
-  /** 元素引用，获取底层DOM实例 */
-  ref?: ((element: T) => void) | { current: T | null };
 };
 
 /**
  * 组件 props = UiX 自身的可选属性 + 公共 CommonElementProps<T> 属性
  */
-type BaseUiProps<T> = React.PropsWithChildren<CommonElementProps<T>>;
-
-/**
- * Input 组件专用 props，基于基础 UI 属性扩展输入框相关事件
- */
-type InputProps = BaseUiProps<UiInput> & {
-  /** 获得焦点事件处理器 */
-  onFocus?: (event: UiEvent<UiInput>) => void;
-  /** 失去焦点事件处理器 */
-  onBlur?: (event: UiEvent<UiInput>) => void;
+type BaseUiProps<T> = CommonElementProps<T> & {
+  children?: React.ReactNode;
 };
 
-/**
- * Image 组件专用 props，基于基础 UI 属性扩展图片相关事件
- */
-type ImageProps = BaseUiProps<UiImage> & {
+// 导出各组件的 props 类型，方便业务代码复用
+export type BoxProps = BaseUiProps<UiBox>;
+export type TextProps = Omit<BaseUiProps<UiText>, 'children'> & {
+  children?: React.ReactNode;
+};
+export type ImageProps = BaseUiProps<UiImage> & {
   /** 图片加载完成事件处理器 */
-  onLoad?: (event: UiEvent<UiImage>) => void;
+  onLoad?: (event: ImageEvent) => void;
 };
+export type InputProps = BaseUiProps<UiInput> & {
+  /** 获得焦点事件处理器 */
+  onFocus?: (event: InputEvent) => void;
+  /** 失去焦点事件处理器 */
+  onBlur?: (event: InputEvent) => void;
+  /** 受控输入值，对应底层 UiInput 的 textContent */
+  value?: string;
+  /** 占位提示文本，对应底层 UiInput 的 placeholder */
+  placeholder?: string;
+  /** 值变更回调，在失去焦点时触发 */
+  onChange?: (value: string, event: InputEvent) => void;
+};
+export type ScrollBoxProps = BaseUiProps<UiScrollBox>;
 
 /**
  * Box：基础容器组件，对应底层 UiBox
  */
-export function Box(props: BaseUiProps<UiBox>) {
-  return React.createElement('Box', props);
-}
+export const Box = React.forwardRef<UiBox, BoxProps>(function Box(props, ref) {
+  return React.createElement('Box', { ...props, ref });
+});
 
 /**
  * Text：文本组件，对应底层 UiText
  * 会把 children 转成 textContent 传给宿主环境
  */
-export function Text(props: BaseUiProps<UiText>) {
-  const { children, ...rest } = props;
+export const Text = React.forwardRef<UiText, TextProps>(
+  function Text(props, ref) {
+    const { children, ...rest } = props;
 
-  const nextProps: BaseUiProps<UiText> & {
-    textContent?: string;
-    size?: Coord2;
-  } = {
-    ...(rest as BaseUiProps<UiText>),
-  };
+    const nextProps: Omit<TextProps, 'children'> & {
+      textContent?: string;
+    } = {
+      ...(rest as Omit<TextProps, 'children'>),
+    };
 
-  if (children) {
-    nextProps.textContent = children.toString();
+    if (children !== undefined && children !== null) {
+      const parts = React.Children.toArray(children).map((child) => {
+        if (typeof child === 'string' || typeof child === 'number') {
+          return String(child);
+        }
+        return '';
+      });
+      nextProps.textContent = parts.join('');
+    }
+
+    return React.createElement('Text', { ...nextProps, ref });
   }
-  return React.createElement('Text', nextProps);
-}
+);
 
 /**
  * Image：图片组件，对应底层 UiImage
  */
-export function Image(props: ImageProps) {
-  return React.createElement('Image', props);
-}
+export const Image = React.forwardRef<UiImage, ImageProps>(
+  function Image(props, ref) {
+    return React.createElement('Image', { ...props, ref });
+  }
+);
+
+Image.displayName = 'Image';
 
 /**
  * Input：输入框组件，对应底层 UiInput
  */
-export function Input(props: InputProps) {
-  return React.createElement('Input', props);
-}
+export const Input = React.forwardRef<UiInput, InputProps>(
+  function Input(props, ref) {
+    const { value, placeholder, onChange, onBlur, ...rest } = props;
+
+    const hostProps: Omit<InputProps, 'value' | 'onChange'> & {
+      textContent?: string;
+      ref?: typeof ref;
+    } = {
+      ...(rest as Omit<InputProps, 'value' | 'onChange'>),
+      ref,
+    };
+
+    if (typeof value === 'string') {
+      hostProps.textContent = value;
+    }
+
+    if (typeof placeholder === 'string') {
+      hostProps.placeholder = placeholder;
+    }
+
+    if (onChange) {
+      hostProps.onBlur = (event: InputEvent) => {
+        const current = event.target.textContent ?? '';
+        onChange(current, event);
+        if (onBlur) {
+          onBlur(event);
+        }
+      };
+    } else if (onBlur) {
+      hostProps.onBlur = onBlur;
+    }
+
+    return React.createElement('Input', hostProps);
+  }
+);
+
+Input.displayName = 'Input';
 
 /**
  * ScrollBox：可滚动容器组件，对应底层 UiScrollBox
  */
-export function ScrollBox(props: BaseUiProps<UiScrollBox>) {
-  return React.createElement('ScrollBox', props);
-}
+export const ScrollBox = React.forwardRef<UiScrollBox, ScrollBoxProps>(
+  function ScrollBox(props, ref) {
+    return React.createElement('ScrollBox', { ...props, ref });
+  }
+);
+
+ScrollBox.displayName = 'ScrollBox';
+
+/** Box 相关事件的统一事件类型 */
+export type BoxEvent = UiEvent<UiBox>;
+/** Input 相关事件的统一事件类型 */
+export type InputEvent = UiEvent<UiInput>;
+/** Image 相关事件的统一事件类型 */
+export type ImageEvent = UiEvent<UiImage>;
+/** ScrollBox 相关事件的统一事件类型 */
+export type ScrollBoxEvent = UiEvent<UiScrollBox>;
+/** Text 相关事件的统一事件类型 */
+export type TextEvent = UiEvent<UiText>;
