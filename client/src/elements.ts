@@ -19,6 +19,11 @@ type CommonElementProps<T> = {
     };
   };
 
+  /** 水平位置，映射到 style.position.offset.x */
+  x?: number;
+  /** 垂直位置，映射到 style.position.offset.y */
+  y?: number;
+
   /** 点击事件处理器 */
   onClick?: (event: UiEvent<T>) => void;
   /** 鼠标按下事件处理器 */
@@ -33,6 +38,49 @@ type CommonElementProps<T> = {
 type BaseUiProps<T> = CommonElementProps<T> & {
   children?: React.ReactNode;
 };
+
+// 统一处理 x / y 语法糖，将其转换为 style.position.offset
+function resolvePositionStyle<T extends UiRenderable>(
+  style: BaseUiProps<T>['style'],
+  x?: number,
+  y?: number
+): BaseUiProps<T>['style'] {
+  if (x === undefined && y === undefined) {
+    return style;
+  }
+
+  const nextStyle = { ...(style || {}) } as BaseUiProps<T>['style'];
+  const position: {
+    offset?: Vec2;
+    size?: Vec2;
+    [key: string]: unknown;
+  } = {
+    ...(((nextStyle as unknown as { position?: unknown }).position as
+      | {
+          offset?: Vec2;
+          size?: Vec2;
+          [key: string]: unknown;
+        }
+      | undefined) || {}),
+  };
+
+  const existingOffset = position.offset;
+  const offset: Vec2 = existingOffset
+    ? existingOffset
+    : Vec2.create({ x: 0, y: 0 });
+
+  if (typeof x === 'number') {
+    offset.x = x;
+  }
+  if (typeof y === 'number') {
+    offset.y = y;
+  }
+
+  position.offset = offset;
+  (nextStyle as unknown as { position?: typeof position }).position = position;
+
+  return nextStyle;
+}
 
 // 导出各组件的 props 类型，方便业务代码复用
 export type BoxProps = BaseUiProps<UiBox>;
@@ -61,7 +109,11 @@ export type ScrollBoxProps = BaseUiProps<UiScrollBox>;
  * Box：基础容器组件，对应底层 UiBox
  */
 export const Box = React.forwardRef<UiBox, BoxProps>(function Box(props, ref) {
-  return React.createElement('Box', { ...props, ref });
+  const { x, y, style, ...rest } = props;
+
+  const finalStyle = resolvePositionStyle<UiBox>(style, x, y);
+
+  return React.createElement('Box', { ...rest, style: finalStyle, ref });
 });
 
 /**
@@ -70,12 +122,19 @@ export const Box = React.forwardRef<UiBox, BoxProps>(function Box(props, ref) {
  */
 export const Text = React.forwardRef<UiText, TextProps>(
   function Text(props, ref) {
-    const { children, ...rest } = props;
+    const { children, x, y, style, ...rest } = props as TextProps & {
+      x?: number;
+      y?: number;
+      style?: BaseUiProps<UiText>['style'];
+    };
+
+    const finalStyle = resolvePositionStyle<UiText>(style, x, y);
 
     const nextProps: Omit<TextProps, 'children'> & {
       textContent?: string;
     } = {
       ...(rest as Omit<TextProps, 'children'>),
+      style: finalStyle,
     };
 
     if (children !== undefined && children !== null) {
@@ -97,7 +156,15 @@ export const Text = React.forwardRef<UiText, TextProps>(
  */
 export const Image = React.forwardRef<UiImage, ImageProps>(
   function Image(props, ref) {
-    return React.createElement('Image', { ...props, ref });
+    const { x, y, style, ...rest } = props as ImageProps & {
+      x?: number;
+      y?: number;
+      style?: BaseUiProps<UiImage>['style'];
+    };
+
+    const finalStyle = resolvePositionStyle<UiImage>(style, x, y);
+
+    return React.createElement('Image', { ...rest, style: finalStyle, ref });
   }
 );
 
@@ -108,7 +175,12 @@ Image.displayName = 'Image';
  */
 export const Input = React.forwardRef<UiInput, InputProps>(
   function Input(props, ref) {
-    const { value, placeholder, onChange, onBlur, ...rest } = props;
+    const { value, placeholder, x, y, style, onChange, onBlur, ...rest } =
+      props as InputProps & {
+        x?: number;
+        y?: number;
+        style?: BaseUiProps<UiInput>['style'];
+      };
 
     const hostProps: Omit<InputProps, 'value' | 'onChange'> & {
       textContent?: string;
@@ -117,6 +189,12 @@ export const Input = React.forwardRef<UiInput, InputProps>(
       ...(rest as Omit<InputProps, 'value' | 'onChange'>),
       ref,
     };
+
+    const finalStyle = resolvePositionStyle<UiInput>(style, x, y);
+    if (finalStyle) {
+      (hostProps as unknown as { style?: typeof finalStyle }).style =
+        finalStyle;
+    }
 
     if (typeof value === 'string') {
       hostProps.textContent = value;
@@ -149,7 +227,19 @@ Input.displayName = 'Input';
  */
 export const ScrollBox = React.forwardRef<UiScrollBox, ScrollBoxProps>(
   function ScrollBox(props, ref) {
-    return React.createElement('ScrollBox', { ...props, ref });
+    const { x, y, style, ...rest } = props as ScrollBoxProps & {
+      x?: number;
+      y?: number;
+      style?: BaseUiProps<UiScrollBox>['style'];
+    };
+
+    const finalStyle = resolvePositionStyle<UiScrollBox>(style, x, y);
+
+    return React.createElement('ScrollBox', {
+      ...rest,
+      style: finalStyle,
+      ref,
+    });
   }
 );
 

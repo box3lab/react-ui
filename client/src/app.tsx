@@ -36,12 +36,10 @@ function App() {
 
   return (
     <Box
+      x={120}
+      y={20}
       style={{
         backgroundOpacity: 0.6,
-        position: {
-          offset: Vec2.create({ x: 0, y: 0 }),
-          size: Vec2.create({ x: 320, y: 240 }),
-        },
       }}
       onClick={() => setCount((c) => c + 1)}
     >
