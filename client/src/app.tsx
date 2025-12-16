@@ -64,7 +64,10 @@ function App() {
         y={80}
         style={{ backgroundOpacity: 0.4 }}
         onClick={() =>
-          send({ type: 'notification', message: '来自客户端的测试消息' })
+          send({
+            type: 'notification',
+            message: '来自客户端的测试消息',
+          })
         }
       >
         <Text>

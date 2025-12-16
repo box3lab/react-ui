@@ -1,29 +1,29 @@
 import React from 'react';
 
-type CommonElementProps<T> = {
-  name?: string;
-  style?: Omit<Partial<T>, 'position' | 'size'> & {
-    /** 位置配置 */
-    position?: {
-      /** X/Y偏移量 */
-      offset?: Vec2;
-      /** 宽高缩放比例 */
-      size?: Vec2;
-    };
-    /** 尺寸配置 */
-    size?: {
-      /** 尺寸偏移量 */
-      offset?: Vec2;
-      /** 尺寸缩放比例 */
-      size?: Vec2;
-    };
-  };
+type OffsetSizeConfig = {
+  /** 尺寸偏移量 */
+  offset?: Vec2;
+  /** 尺寸缩放比例 */
+  size?: Vec2;
+};
 
+type StyledWithPosition<T extends UiRenderable> = Omit<
+  Partial<T>,
+  'position' | 'size'
+> & {
+  /** 位置配置 */
+  position?: OffsetSizeConfig;
+  /** 尺寸配置 */
+  size?: OffsetSizeConfig;
+};
+
+type CommonElementProps<T extends UiRenderable> = {
+  /** 样式配置 */
+  style?: StyledWithPosition<T>;
   /** 水平位置，映射到 style.position.offset.x */
   x?: number;
   /** 垂直位置，映射到 style.position.offset.y */
   y?: number;
-
   /** 点击事件处理器 */
   onClick?: (event: UiEvent<T>) => void;
   /** 鼠标按下事件处理器 */
@@ -35,51 +35,47 @@ type CommonElementProps<T> = {
 /**
  * 组件 props = UiX 自身的可选属性 + 公共 CommonElementProps<T> 属性
  */
-type BaseUiProps<T> = CommonElementProps<T> & {
+type BaseUiProps<T extends UiRenderable> = CommonElementProps<T> & {
   children?: React.ReactNode;
 };
 
 // 统一处理 x / y 语法糖，将其转换为 style.position.offset
 function resolvePositionStyle<T extends UiRenderable>(
-  style: BaseUiProps<T>['style'],
+  style: StyledWithPosition<T> | undefined,
   x?: number,
   y?: number
-): BaseUiProps<T>['style'] {
+): StyledWithPosition<T> | undefined {
   if (x === undefined && y === undefined) {
     return style;
   }
 
-  const nextStyle = { ...(style || {}) } as BaseUiProps<T>['style'];
-  const position: {
-    offset?: Vec2;
-    size?: Vec2;
-    [key: string]: unknown;
-  } = {
-    ...(((nextStyle as unknown as { position?: unknown }).position as
-      | {
-          offset?: Vec2;
-          size?: Vec2;
-          [key: string]: unknown;
-        }
-      | undefined) || {}),
-  };
+  const baseStyle: StyledWithPosition<T> = style
+    ? { ...style }
+    : ({} as StyledWithPosition<T>);
 
-  const existingOffset = position.offset;
-  const offset: Vec2 = existingOffset
-    ? existingOffset
+  const prevPosition: OffsetSizeConfig | undefined = baseStyle.position;
+  const prevOffset: Vec2 | undefined = prevPosition?.offset;
+
+  const nextOffset: Vec2 = prevOffset
+    ? Vec2.create({ x: prevOffset.x, y: prevOffset.y })
     : Vec2.create({ x: 0, y: 0 });
 
   if (typeof x === 'number') {
-    offset.x = x;
+    nextOffset.x = x;
   }
   if (typeof y === 'number') {
-    offset.y = y;
+    nextOffset.y = y;
   }
 
-  position.offset = offset;
-  (nextStyle as unknown as { position?: typeof position }).position = position;
+  const nextPosition: OffsetSizeConfig = {
+    ...(prevPosition ?? {}),
+    offset: nextOffset,
+  };
 
-  return nextStyle;
+  return {
+    ...baseStyle,
+    position: nextPosition,
+  };
 }
 
 // 导出各组件的 props 类型，方便业务代码复用
@@ -116,6 +112,8 @@ export const Box = React.forwardRef<UiBox, BoxProps>(function Box(props, ref) {
   return React.createElement('Box', { ...rest, style: finalStyle, ref });
 });
 
+Box.displayName = 'Box';
+
 /**
  * Text：文本组件，对应底层 UiText
  * 会把 children 转成 textContent 传给宿主环境
@@ -150,6 +148,8 @@ export const Text = React.forwardRef<UiText, TextProps>(
     return React.createElement('Text', { ...nextProps, ref });
   }
 );
+
+Text.displayName = 'Text';
 
 /**
  * Image：图片组件，对应底层 UiImage
