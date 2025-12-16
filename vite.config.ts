@@ -5,6 +5,7 @@ import dao3cfg from './dao3.config';
 import { ArenaUpdateScript } from 'vite-plugin-arenapro-script';
 import checker from 'vite-plugin-checker';
 import tsconfigPaths from 'vite-tsconfig-paths';
+import dts from 'vite-plugin-dts';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd());
@@ -72,6 +73,14 @@ export default defineConfig(({ mode }) => {
     })
   );
 
+  plugins.push(
+    dts({
+      tsconfigPath: `${srcRoot}/tsconfig.json`,
+      include: [`${srcRoot}/src`],
+      outDir: 'dist',
+    })
+  );
+
   return {
     plugins,
     build: {
@@ -83,11 +92,11 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         input: inputEntries,
         preserveEntrySignatures: 'strict',
-        external: [],
+        external: ['react'],
         output: {
           format: isClient ? 'esm' : 'cjs',
-          entryFileNames: `[name].${buildTarget}.js`,
-          chunkFileNames: `[name].${buildTarget}.chunk.js`,
+          entryFileNames: `[name].js`,
+          chunkFileNames: `[name].chunk.js`,
         },
       },
     },
