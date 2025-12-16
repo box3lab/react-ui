@@ -1,10 +1,15 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Box, Input, Text } from './elements';
 import { createRoot } from './renderer';
+import { useScreenSize, useClientRemoteChannel } from './hooks';
+
+type ServerEvent =
+  | { type: 'notification'; message: string }
+  | { type: 'chat'; from: string; text: string };
 
 function App() {
   const [count, setCount] = useState(0);
-
+  const { screenWidth, screenHeight } = useScreenSize();
   // 通过 ref 获取条件渲染的 UiBox 实例
   const boxRef = useRef<UiBox | null>(null);
   // 记录最近一次可见时的 UiBox，用于在卸载时访问
@@ -12,6 +17,9 @@ function App() {
   const [name, setName] = useState('');
   // 当 count >= 5 时，这个 Box 视为“挂载”；从 >=5 变回 <5 时视为“卸载”
   const visible = count >= 5 && count <= 8;
+
+  // 通讯示例：使用远程通道接收/发送服务端消息
+  const { lastEvent, send } = useClientRemoteChannel<ServerEvent>();
 
   useEffect(() => {
     if (visible && boxRef.current) {
@@ -33,7 +41,6 @@ function App() {
       }
     };
   }, [visible]);
-
   return (
     <Box
       x={120}
@@ -51,6 +58,22 @@ function App() {
           setName(next);
         }}
       />
+      {/* 通讯示例区域 */}
+      <Box
+        x={20}
+        y={80}
+        style={{ backgroundOpacity: 0.4 }}
+        onClick={() =>
+          send({ type: 'notification', message: '来自客户端的测试消息' })
+        }
+      >
+        <Text>
+          点击这里发送一条通知到服务端。
+          {lastEvent && lastEvent.type === 'notification'
+            ? ` 最近一条服务端通知: ${lastEvent.message}`
+            : ''}
+        </Text>
+      </Box>
       {visible && (
         <Box
           ref={boxRef}

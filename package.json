@@ -49,6 +49,10 @@
     "./dom": {
       "import": "./dist/client/src/renderer.js",
       "types": "./dist/client/src/renderer.d.ts"
+    },
+    "./hooks": {
+      "import": "./dist/client/src/hooks.js",
+      "types": "./dist/client/src/hooks.d.ts"
     }
   },
   "files": [
