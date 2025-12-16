@@ -1,24 +1,15 @@
 {
   "name": "@dao3fun/react-ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "author": "神岛实验室",
   "scripts": {
-    "dev": "npm-run-all -p dev:*",
-    "build": "npm-run-all build:*",
-    "tsc": "npm-run-all -p tsc:*",
-    "tsc:check": "npm-run-all tsc:check:*",
     "eslint:fix": "eslint --fix",
     "prettier:write": "prettier . --write",
     "tsc:client": "tsc -p client/tsconfig.json",
-    "tsc:server": "tsc -p server/tsconfig.json",
     "tsc:check:client": "tsc -noEmit -p client/tsconfig.json",
-    "tsc:check:server": "tsc -noEmit -p server/tsconfig.json",
-    "dev:server": "cross-env VITE_BUILD_TARGET=server vite build --mode development --watch",
-    "dev:client": "cross-env  VITE_BUILD_TARGET=client vite build --mode development --watch",
-    "build:server": "cross-env VITE_BUILD_TARGET=server vite build --mode production",
-    "build:client": "cross-env  VITE_BUILD_TARGET=client vite build --mode production",
-    "debug:server": "cross-env VITE_BUILD_TARGET=server vite build --mode debug",
+    "dev:client": "cross-env VITE_BUILD_TARGET=client vite build --mode development --watch",
+    "build:client": "cross-env VITE_BUILD_TARGET=client vite build --mode production",
     "debug:client": "cross-env VITE_BUILD_TARGET=client vite build --mode debug",
     "prepare": "husky"
   },
@@ -29,7 +20,6 @@
     "cross-env": "^10.1.0",
     "eslint": "^9.39.2",
     "husky": "^9.1.7",
-    "npm-run-all": "^4.1.5",
     "prettier": "^3.7.4",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.50.0",
@@ -56,6 +46,13 @@
       "types": "./dist/client/src/hooks.d.ts"
     }
   },
+  "keywords": [
+    "神奇代码岛",
+    "dao3fun",
+    "box3lab",
+    "arenapro",
+    "react"
+  ],
   "files": [
     "dist/**/*"
   ]

@@ -32,9 +32,7 @@ export function createRoot(container: UiNode) {
     null
   );
 
-  // 返回一个带有 render 方法的对象，兼容 React 18 的 root API
   return {
-    // 调用时会触发一次完整的协调与渲染
     render(element: React.ReactNode) {
       reconciler.updateContainer(element, root, null, () => null);
     },

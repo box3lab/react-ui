@@ -2,9 +2,11 @@
 
 适用于 **神岛 Arena 客户端 UI** 的 React 渲染器，基于官方 **React 18** 渲染器实现。
 
-参考文档：React 18 中文官网 https://18.react.dev/
+参考文档：
 
----
+React 18 官网：https://18.react.dev/
+
+神岛react-ui详细教程：https://docs.box3lab.com/arenapro/zh/react/
 
 ## 安装
 
@@ -20,8 +22,6 @@ npm install @dao3fun/react-ui
   渲染入口（`createRoot` 等）
 - `@dao3fun/react-ui/hooks`  
   与神岛客户端交互的常用 Hook（`useScreenSize`、`useClientRemoteChannel` 等）
-
----
 
 ## 快速上手
 
@@ -45,8 +45,6 @@ const root = createRoot(ui);
 root.render(<App />);
 ```
 
----
-
 ## 内置元素组件（Intrinsic Elements）
 
 这些组件会通过自定义渲染器映射到对应的 神岛 UI 元素：
@@ -62,8 +60,6 @@ root.render(<App />);
 ```tsx
 import { Box, Text, Image, Input, ScrollBox } from '@dao3fun/react-ui';
 ```
-
----
 
 ## 神岛特有 Hooks
 
