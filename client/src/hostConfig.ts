@@ -257,7 +257,19 @@ const hostConfig = {
 
   createTextInstance(text: string): TextInstance {
     const node: UiText = UiText.create();
+    node.textContent = text;
+    if (node.size) {
+      const { offset } = node.size;
+      const { scale } = node.size;
 
+      if (offset) {
+        offset.copy(Vec2.create({ x: 0, y: 0 }));
+      }
+
+      if (scale) {
+        scale.copy(Vec2.create({ x: 1, y: 1 }));
+      }
+    }
     applyProps(node, {}, { textContent: text });
     return node;
   },

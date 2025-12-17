@@ -21,7 +21,23 @@ export const Text = React.forwardRef<UiText, TextProps>(
       style?: BaseUiProps<UiText>['style'];
     };
 
-    const finalStyle = resolvePositionStyle<UiText>(style, x, y);
+    let finalStyle = resolvePositionStyle<UiText>(style, x, y);
+
+    if (children !== undefined && children !== null) {
+      const styleObj = ((finalStyle as BaseUiProps<UiText>['style']) ??
+        ({} as BaseUiProps<UiText>['style'])) as NonNullable<
+        BaseUiProps<UiText>['style']
+      >;
+
+      if (!styleObj.size) {
+        styleObj.size = {
+          offset: Vec2.create({ x: 0, y: 0 }),
+          scale: Vec2.create({ x: 1, y: 1 }),
+        };
+      }
+
+      finalStyle = styleObj;
+    }
 
     const nextProps: Omit<TextProps, 'children'> & {
       textContent?: string;

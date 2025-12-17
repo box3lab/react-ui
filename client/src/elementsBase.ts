@@ -2,11 +2,11 @@ import type React from 'react';
 
 // 公共类型与工具函数，供 UI 元素组件复用
 
-export type OffsetSizeConfig = {
+export type OffsetScaleConfig = {
   /** 尺寸偏移量 */
   offset?: Vec2;
-  /** 尺寸缩放比例 */
-  size?: Vec2;
+  /** 尺寸缩放比例(0-1) */
+  scale?: Vec2;
 };
 
 export type StyledWithPosition<T extends UiRenderable> = Omit<
@@ -14,14 +14,20 @@ export type StyledWithPosition<T extends UiRenderable> = Omit<
   'position' | 'size'
 > & {
   /** 位置配置 */
-  position?: OffsetSizeConfig;
+  position?: OffsetScaleConfig;
   /** 尺寸配置 */
-  size?: OffsetSizeConfig;
+  size?: OffsetScaleConfig;
 };
 
 export type CommonElementProps<T extends UiRenderable> = {
   /** 样式配置 */
   style?: StyledWithPosition<T>;
+  /** 元素名称，映射到 style.name */
+  name?: string;
+  /** 元素可见性，映射到 style.visible */
+  visible?: boolean;
+  /** 指针事件行为，映射到 style.pointerEventBehavior */
+  pointerEventBehavior?: PointerEventBehavior;
   /** 水平位置，映射到 style.position.offset.x */
   x?: number;
   /** 垂直位置，映射到 style.position.offset.y */
@@ -33,7 +39,6 @@ export type CommonElementProps<T extends UiRenderable> = {
   /** 鼠标释放事件处理器 */
   onMouseUp?: (event: UiEvent<T>) => void;
 };
-
 
 /**
  * 组件 props = UiX 自身的可选属性 + 公共 CommonElementProps<T> 属性
@@ -56,7 +61,7 @@ export function resolvePositionStyle<T extends UiRenderable>(
     ? { ...style }
     : ({} as StyledWithPosition<T>);
 
-  const prevPosition: OffsetSizeConfig | undefined = baseStyle.position;
+  const prevPosition: OffsetScaleConfig | undefined = baseStyle.position;
   const prevOffset: Vec2 | undefined = prevPosition?.offset;
 
   const nextOffset: Vec2 = prevOffset
@@ -70,7 +75,7 @@ export function resolvePositionStyle<T extends UiRenderable>(
     nextOffset.y = y;
   }
 
-  const nextPosition: OffsetSizeConfig = {
+  const nextPosition: OffsetScaleConfig = {
     ...(prevPosition ?? {}),
     offset: nextOffset,
   };
