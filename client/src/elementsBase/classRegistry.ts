@@ -1,5 +1,12 @@
+import { cx } from './cx';
 import type { StyledWithPosition } from './types';
 
+/**
+ * className -> 样式配置 的映射表类型。
+ *
+ * - key：className 字符串
+ * - value：对应 UiX 的部分样式（Partial<UiX>）
+ */
 type ClassStyleMap<T extends UiRenderable> = Record<string, Partial<T>>;
 
 /**
@@ -16,6 +23,9 @@ export type ClassStyleScope =
   | 'Input'
   | 'ScrollBox';
 
+/**
+ * 归一化 className：支持 string / string[]，并按空白分割。
+ */
 function normalizeClassName(className?: string | string[]): string[] {
   if (!className) {
     return [];
@@ -26,6 +36,9 @@ function normalizeClassName(className?: string | string[]): string[] {
   return String(className).split(/\s+/).filter(Boolean);
 }
 
+/**
+ * 全局与按元素类型拆分的 className -> 样式 注册表。
+ */
 const globalClassStyleRegistry: ClassStyleMap<UiRenderable> =
   Object.create(null);
 const scopedClassStyleRegistry: Record<
@@ -39,10 +52,16 @@ const scopedClassStyleRegistry: Record<
   ScrollBox: Object.create(null),
 };
 
+/**
+ * 未注册 className 的告警去重与延迟队列。
+ */
 const missingClassNameWarned = new Set<string>();
 const missingClassNamePending = new Set<string>();
 let missingClassNameWarnScheduled = false;
 
+/**
+ * 延迟（异步）打印“未注册 className”的 warning，不打断渲染流程。
+ */
 function warnMissingClassNameDeferred(key: string): void {
   if (missingClassNameWarned.has(key)) {
     return;
@@ -69,6 +88,9 @@ function warnMissingClassNameDeferred(key: string): void {
   }, 0);
 }
 
+/**
+ * 将一批样式注册到指定 scope 的注册表中。
+ */
 function registerClassStylesFor<T extends UiRenderable>(
   scope: ClassStyleScope,
   styles: ClassStyleMap<T>
@@ -122,6 +144,92 @@ function registerClassesScrollBox(styles: ClassStyleMap<UiScrollBox>): void {
   registerClassStylesFor('ScrollBox', styles);
 }
 
+type DefineTarget = {
+  Box(styles: ClassStyleMap<UiBox>): void;
+  Text(styles: ClassStyleMap<UiText>): void;
+  Image(styles: ClassStyleMap<UiImage>): void;
+  Input(styles: ClassStyleMap<UiInput>): void;
+  ScrollBox(styles: ClassStyleMap<UiScrollBox>): void;
+};
+
+/**
+ * 主题化 define 的函数签名：接收 namespace + 回调。
+ */
+type ThemedDefine = (namespace: string, fn: (t: DefineTarget) => void) => void;
+
+function withNamespace<T extends UiRenderable>(
+  namespace: string,
+  styles: ClassStyleMap<T>
+): ClassStyleMap<T> {
+  const result: ClassStyleMap<T> = Object.create(null);
+  for (const key in styles) {
+    if (Object.prototype.hasOwnProperty.call(styles, key)) {
+      const value = styles[key];
+      if (value && typeof value === 'object') {
+        result[`${namespace}.${key}`] = value;
+      }
+    }
+  }
+  return result;
+}
+
+/**
+ * 按语义分组注册样式：会自动为 className 加上前缀 `namespace.`。
+ *
+ * @example
+ * RC.define('card', (t) => {
+ *   t.Box({
+ *     base: {...},      // 实际注册为 'card.base'
+ *     active: {...},    // 实际注册为 'card.active'
+ *   });
+ *   t.Text({
+ *     title: {...},     // 实际注册为 'card.title'
+ *   });
+ * });
+ */
+function define(namespace: string, fn: (t: DefineTarget) => void): void {
+  const target: DefineTarget = {
+    Box(styles) {
+      registerClassesBox(withNamespace(namespace, styles));
+    },
+    Text(styles) {
+      registerClassesText(withNamespace(namespace, styles));
+    },
+    Image(styles) {
+      registerClassesImage(withNamespace(namespace, styles));
+    },
+    Input(styles) {
+      registerClassesInput(withNamespace(namespace, styles));
+    },
+    ScrollBox(styles) {
+      registerClassesScrollBox(withNamespace(namespace, styles));
+    },
+  };
+
+  fn(target);
+}
+
+/**
+ * 按主题 + 语义分组注册样式：会自动为 namespace 加上 `theme:` 前缀。
+ *
+ * @example
+ * RC.theme('default', (define) => {
+ *   define('card', (t) => {
+ *     t.Box({ base: {...} });   // 实际注册为 'default:card.base'
+ *   });
+ * });
+ */
+function theme(
+  themeName: string,
+  fn: (defineWithTheme: ThemedDefine) => void
+): void {
+  const themedDefine: ThemedDefine = (namespace, inner) => {
+    define(`${themeName}:${namespace}`, inner);
+  };
+
+  fn(themedDefine);
+}
+
 export function resolveClassNameStyle<T extends UiRenderable>(
   className: string | string[] | undefined,
   scope: Exclude<ClassStyleScope, 'global'>
@@ -151,9 +259,6 @@ export function resolveClassNameStyle<T extends UiRenderable>(
 
 /**
  * 便捷命名空间式注册 API。
- *
- * @example
- * RC.Box({ primary: { backgroundOpacity: 0.9 } })
  */
 const RC = {
   Global: registerClassesGlobal,
@@ -162,6 +267,9 @@ const RC = {
   Image: registerClassesImage,
   Input: registerClassesInput,
   ScrollBox: registerClassesScrollBox,
+  cx: cx,
+  define,
+  theme,
 } as const;
 
 export default RC;
