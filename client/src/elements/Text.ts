@@ -1,6 +1,6 @@
 import React from 'react';
 import type { BaseUiProps } from '../elementsBase';
-import { resolvePositionStyle } from '../elementsBase';
+import { resolveFinalStyle } from '../elementsBase';
 
 export type TextProps = Omit<BaseUiProps<UiText>, 'children'> & {
   children?: React.ReactNode;
@@ -15,13 +15,13 @@ export type TextEvent = UiEvent<UiText>;
  */
 export const Text = React.forwardRef<UiText, TextProps>(
   function Text(props, ref) {
-    const { children, x, y, style, ...rest } = props as TextProps & {
-      x?: number;
-      y?: number;
+    const { children, x, y, style, className, ...rest } = props as TextProps & {
+      x?: number | `${number}%`;
+      y?: number | `${number}%`;
       style?: BaseUiProps<UiText>['style'];
     };
 
-    let finalStyle = resolvePositionStyle<UiText>(style, x, y);
+    let finalStyle = resolveFinalStyle<UiText>(style, x, y, className, 'Text');
 
     if (children !== undefined && children !== null) {
       const styleObj = ((finalStyle as BaseUiProps<UiText>['style']) ??

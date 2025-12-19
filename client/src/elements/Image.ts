@@ -1,6 +1,6 @@
 import React from 'react';
 import type { BaseUiProps } from '../elementsBase';
-import { resolvePositionStyle } from '../elementsBase';
+import { resolveFinalStyle } from '../elementsBase';
 
 /** Image 相关事件的统一事件类型 */
 export type ImageEvent = UiEvent<UiImage>;
@@ -19,13 +19,20 @@ export type ImageProps = BaseUiProps<UiImage> & {
  */
 export const Image = React.forwardRef<UiImage, ImageProps>(
   function Image(props, ref) {
-    const { x, y, style, src, mode, ...rest } = props as ImageProps & {
-      x?: number;
-      y?: number;
-      style?: BaseUiProps<UiImage>['style'];
-    };
+    const { x, y, style, className, src, mode, ...rest } =
+      props as ImageProps & {
+        x?: number | `${number}%`;
+        y?: number | `${number}%`;
+        style?: BaseUiProps<UiImage>['style'];
+      };
 
-    const finalStyle = resolvePositionStyle<UiImage>(style, x, y);
+    const finalStyle = resolveFinalStyle<UiImage>(
+      style,
+      x,
+      y,
+      className,
+      'Image'
+    );
 
     const hostProps: Omit<ImageProps, 'src' | 'mode'> = {
       ...(rest as Omit<ImageProps, 'src' | 'mode'>),

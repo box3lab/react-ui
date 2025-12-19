@@ -184,7 +184,12 @@ function applyProps(
   }
 
   for (const key in newProps) {
-    if (key === 'style' || key === 'children' || key === 'ref') {
+    if (
+      key === 'style' ||
+      key === 'children' ||
+      key === 'ref' ||
+      key === 'className'
+    ) {
       continue;
     }
     if (key.startsWith('on')) {

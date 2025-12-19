@@ -92,7 +92,7 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         input: inputEntries,
         preserveEntrySignatures: 'strict',
-        external: ['react'],
+        // external: ['react'],
         output: {
           format: isClient ? 'esm' : 'cjs',
           entryFileNames: `[name].js`,

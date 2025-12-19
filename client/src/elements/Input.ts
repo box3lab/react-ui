@@ -1,6 +1,6 @@
 import React from 'react';
 import type { BaseUiProps } from '../elementsBase';
-import { resolvePositionStyle } from '../elementsBase';
+import { resolveFinalStyle } from '../elementsBase';
 
 /** Input 相关事件的统一事件类型 */
 export type InputEvent = UiEvent<UiInput>;
@@ -31,12 +31,13 @@ export const Input = React.forwardRef<UiInput, InputProps>(
       x,
       y,
       style,
+      className,
       onChange,
       onBlur,
       ...rest
     } = props as InputProps & {
-      x?: number;
-      y?: number;
+      x?: number | `${number}%`;
+      y?: number | `${number}%`;
       style?: BaseUiProps<UiInput>['style'];
     };
 
@@ -48,7 +49,13 @@ export const Input = React.forwardRef<UiInput, InputProps>(
       ref,
     };
 
-    const finalStyle = resolvePositionStyle<UiInput>(style, x, y);
+    const finalStyle = resolveFinalStyle<UiInput>(
+      style,
+      x,
+      y,
+      className,
+      'Input'
+    );
     if (finalStyle) {
       (hostProps as unknown as { style?: typeof finalStyle }).style =
         finalStyle;

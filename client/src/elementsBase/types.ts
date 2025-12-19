@@ -2,6 +2,12 @@ import type React from 'react';
 
 // 公共类型与工具函数，供 UI 元素组件复用
 
+/**
+ * 尺寸/位置相关的通用配置。
+ *
+ * - `offset`：偏移量（像素）
+ * - `scale`：缩放（0-1），用于按比例调整 size
+ */
 export type OffsetScaleConfig = {
   /** 尺寸偏移量 */
   offset?: Vec2;
@@ -9,6 +15,12 @@ export type OffsetScaleConfig = {
   scale?: Vec2;
 };
 
+/**
+ * 带 position/size 的样式类型。
+ *
+ * 说明：
+ * - 这里把宿主元素的 `position` / `size` 抽象成 `OffsetScaleConfig`，方便业务按 offset/scale 写法。
+ */
 export type StyledWithPosition<T extends UiRenderable> = Omit<
   Partial<T>,
   'position' | 'size'
@@ -19,6 +31,9 @@ export type StyledWithPosition<T extends UiRenderable> = Omit<
   size?: OffsetScaleConfig;
 };
 
+/**
+ * UI 元素组件的通用 props。
+ */
 export type CommonElementProps<T extends UiRenderable> = {
   /** 样式配置 */
   style?: StyledWithPosition<T>;
@@ -28,10 +43,20 @@ export type CommonElementProps<T extends UiRenderable> = {
   visible?: boolean;
   /** 指针事件行为，映射到 style.pointerEventBehavior */
   pointerEventBehavior?: PointerEventBehavior;
-  /** 水平位置，映射到 style.position.offset.x */
-  x?: number;
-  /** 垂直位置，映射到 style.position.offset.y */
-  y?: number;
+  /** 样式类名：用于从样式表中取出预设样式，并与 style 合并 , className < style */
+  className?: string | string[];
+  /**
+   * 水平位置：number 映射到 style.position.offset.x；
+   *
+   * 百分比字符串（如 '50%'）映射到 style.position.scale.x
+   */
+  x?: number | `${number}%`;
+  /**
+   * 垂直位置：number 映射到 style.position.offset.y；
+   *
+   * 百分比字符串（如 '50%'）映射到 style.position.scale.y
+   */
+  y?: number | `${number}%`;
   /** 点击事件处理器 */
   onClick?: (event: UiEvent<T>) => void;
   /** 鼠标按下事件处理器 */
@@ -46,42 +71,3 @@ export type CommonElementProps<T extends UiRenderable> = {
 export type BaseUiProps<T extends UiRenderable> = CommonElementProps<T> & {
   children?: React.ReactNode;
 };
-
-// 统一处理 x / y，将其转换为 style.position.offset
-export function resolvePositionStyle<T extends UiRenderable>(
-  style: StyledWithPosition<T> | undefined,
-  x?: number,
-  y?: number
-): StyledWithPosition<T> | undefined {
-  if (x === undefined && y === undefined) {
-    return style;
-  }
-
-  const baseStyle: StyledWithPosition<T> = style
-    ? { ...style }
-    : ({} as StyledWithPosition<T>);
-
-  const prevPosition: OffsetScaleConfig | undefined = baseStyle.position;
-  const prevOffset: Vec2 | undefined = prevPosition?.offset;
-
-  const nextOffset: Vec2 = prevOffset
-    ? Vec2.create({ x: prevOffset.x, y: prevOffset.y })
-    : Vec2.create({ x: 0, y: 0 });
-
-  if (typeof x === 'number') {
-    nextOffset.x = x;
-  }
-  if (typeof y === 'number') {
-    nextOffset.y = y;
-  }
-
-  const nextPosition: OffsetScaleConfig = {
-    ...(prevPosition ?? {}),
-    offset: nextOffset,
-  };
-
-  return {
-    ...baseStyle,
-    position: nextPosition,
-  };
-}

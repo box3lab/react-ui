@@ -36,6 +36,9 @@ export function createRoot(container: UiNode) {
     render(element: React.ReactNode) {
       reconciler.updateContainer(element, root, null, () => null);
     },
+    unmount() {
+      reconciler.updateContainer(null, root, null, () => null);
+    },
   };
 }
 
