@@ -57,8 +57,7 @@ export const Input = React.forwardRef<UiInput, InputProps>(
       'Input'
     );
     if (finalStyle) {
-      (hostProps as unknown as { style?: typeof finalStyle }).style =
-        finalStyle;
+      (hostProps as { style?: typeof finalStyle }).style = finalStyle;
     }
 
     if (typeof value === 'string') {
