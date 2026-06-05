@@ -235,6 +235,7 @@ const hostConfig = {
   },
 
   createInstance(type: Type, props: Props): Instance {
+    console.log(`[react-ui] createInstance: ${type}`, props);
     let node: UiElement;
     switch (type) {
       case 'Box':
@@ -261,6 +262,7 @@ const hostConfig = {
   },
 
   createTextInstance(text: string): TextInstance {
+    console.log(`[react-ui] createTextInstance: "${text}"`);
     const node: UiText = UiText.create();
     node.textContent = text;
     if (node.size) {
@@ -306,31 +308,38 @@ const hostConfig = {
     if (!updatePayload) {
       return;
     }
+    console.log(`[react-ui] commitUpdate`, instance, newProps);
     applyProps(instance, oldProps, newProps);
   },
 
   appendChild(parentInstance: Instance, child: Instance): void {
+    console.log(`[react-ui] appendChild`, child, '-> parent:', parentInstance);
     attachToParent(child, parentInstance);
   },
 
   insertBefore(parentInstance: Instance, child: Instance): void {
+    console.log(`[react-ui] insertBefore`, child, '-> parent:', parentInstance);
     attachToParent(child, parentInstance);
   },
 
   appendChildToContainer(container: Container, child: Instance): void {
+    console.log(`[react-ui] appendChildToContainer`, child, '-> container:', container);
     attachToParent(child, container);
   },
 
   insertInContainerBefore(container: Container, child: Instance): void {
+    console.log(`[react-ui] insertInContainerBefore`, child, '-> container:', container);
     attachToParent(child, container);
   },
 
   removeChild(parentInstance: Instance, child: Instance): void {
+    console.log(`[react-ui] removeChild`, child);
     callUnmountLifecycle(child as UiNode);
     detachFromParent(child as UiNode);
   },
 
   removeChildFromContainer(container: Container, child: Instance): void {
+    console.log(`[react-ui] removeChildFromContainer`, child);
     callUnmountLifecycle(child as UiNode);
     detachFromParent(child as UiNode);
   },
@@ -368,6 +377,7 @@ const hostConfig = {
     _oldText: string,
     newText: string
   ): void {
+    console.log(`[react-ui] commitTextUpdate: "${newText}"`);
     (textInstance as UiText).textContent = newText;
   },
 
@@ -379,18 +389,22 @@ const hostConfig = {
   },
 
   hideInstance(instance: Instance): void {
+    console.log(`[react-ui] hideInstance`, instance);
     (instance as UiRenderable).visible = false;
   },
 
   hideTextInstance(textInstance: TextInstance): void {
+    console.log(`[react-ui] hideTextInstance`, textInstance);
     (textInstance as UiRenderable).visible = false;
   },
 
   unhideInstance(instance: Instance): void {
+    console.log(`[react-ui] unhideInstance`, instance);
     (instance as UiRenderable).visible = true;
   },
 
   unhideTextInstance(textInstance: TextInstance): void {
+    console.log(`[react-ui] unhideTextInstance`, textInstance);
     (textInstance as UiRenderable).visible = true;
   },
 };
