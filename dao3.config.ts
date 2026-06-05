@@ -18,8 +18,8 @@ export default {
       enable: true,
     },
     renderer: {
-      client: { entry: 'renderer.ts' },
-      server: { entry: 'renderer.ts' },
+      client: { entry: 'Renderer.ts' },
+      server: { entry: 'Renderer.ts' },
       enable: true,
     },
   },
